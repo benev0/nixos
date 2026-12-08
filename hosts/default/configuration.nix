@@ -3,14 +3,9 @@
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
 { config, pkgs, inputs, lib, ... }:
-let 
-  sources = import ./nix/sources.nix;
-  lanzaboote = import sources.lanzaboote; 
-in
 {
   imports = [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
-      lanzaboote.nixosModules.lanzaboote
   ];
 
   nixpkgs.config = {
@@ -34,6 +29,17 @@ in
     pkiBundle = "/var/lib/sbctl";
   };
 
+  services.printing = {
+    enable = true;
+    drivers = [ pkgs.epson-escpr2 pkgs.epson-escpr ];
+  };
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+  };
+
+
   services.xserver.enable = true;
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
@@ -47,7 +53,6 @@ in
     gedit # text editor
     gnome-characters
     gnome-music
-    gnome-photos
     gnome-terminal
     gnome-tour
     hitori # sudoku game
@@ -115,10 +120,7 @@ in
       enable = true; 
       # path = [ pkgs.pciutils ];
     };
-    asusd = {
-      enable = true;
-      enableUserService = true;
-    };
+    asusd.enable = true;
   };
 
   hardware.nvidia.powerManagement.finegrained = true;
@@ -197,7 +199,7 @@ in
     # hyprlandf
 
     # embeded
-    probe-rs-tools
+    # probe-rs-tools
     # devenv
     devenv
   ];
